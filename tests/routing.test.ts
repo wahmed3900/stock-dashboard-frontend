@@ -8,7 +8,11 @@ import {
 import { extractArticles, normalizeCategory, normalizeSymbol } from "../lib/news";
 import {
   checkoutErrorMessage,
+  FALLBACK_PLANS,
+  findPlan,
+  formatMonthlyPrice,
   isStripeCheckoutUrl,
+  mergePlans,
   planMissingStripePrice,
 } from "../lib/plans";
 
@@ -60,4 +64,11 @@ test("checkout guards empty Stripe price IDs and unsafe redirects", () => {
   assert.equal(isStripeCheckoutUrl("https://checkout.stripe.com/c/pay/cs_test_123"), true);
   assert.equal(isStripeCheckoutUrl("https://evil.example/pay"), false);
   assert.match(checkoutErrorMessage("No such price"), /Stripe price IDs/);
+});
+
+test("pricing fallbacks keep Starter and Premium prices visible", () => {
+  assert.equal(formatMonthlyPrice(findPlan(FALLBACK_PLANS, "pro")?.price), "$12");
+  assert.equal(formatMonthlyPrice(findPlan(FALLBACK_PLANS, "premium")?.price), "$50");
+  const merged = mergePlans([{ id: "pro", name: "StockAI Starter", price: 1200, interval: "month", tier: "pro", stripe_price_id: "" }]);
+  assert.equal(formatMonthlyPrice(findPlan(merged, "premium")?.price), "$50");
 });

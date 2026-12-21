@@ -29,14 +29,13 @@ export default async function OgImage({ params }: { params: Promise<{ ticker: st
             <div style={{ fontSize: 120, fontWeight: 800, letterSpacing: -4 }}>{t?.label ?? "Any market"}</div>
             {v?.change != null && (
               <div style={{ fontSize: 56, fontWeight: 700, marginLeft: 32, color: up ? "#10b981" : "#f43f5e" }}>
-                {up ? "▲ +" : "▼ "}{Math.abs(v.change).toFixed(2)}%
+                {`${up ? "▲ +" : "▼ "}${Math.abs(v.change).toFixed(2)}%`}
               </div>
             )}
           </div>
           {v && (
             <div style={{ display: "flex", fontSize: 40, marginTop: 12, color: "#e4e4e7" }}>
-              {fmtPrice(v.price, v.symbol)}
-              {v.rsi != null ? `   RSI ${v.rsi.toFixed(1)}, ${rsiNote}` : ""}
+              {`${fmtPrice(v.price, v.symbol)}${v.rsi != null ? `   RSI ${v.rsi.toFixed(1)}, ${rsiNote}` : ""}`}
             </div>
           )}
         </div>
