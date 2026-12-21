@@ -1,7 +1,6 @@
-const API_BASE =
-  process.env.NEXT_PUBLIC_API_URL ??
-  "/api/backend";
-  
+import { getBrowserApiBase } from "@/lib/backendUrl";
+
+const API_BASE = getBrowserApiBase();
 
 async function request<T>(path: string, options?: RequestInit): Promise<T> {
   const res = await fetch(`${API_BASE}${path}`, {

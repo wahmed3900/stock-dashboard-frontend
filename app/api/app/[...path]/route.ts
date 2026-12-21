@@ -3,9 +3,7 @@
 // the user is, proving itself with INTERNAL_API_KEY. That key never reaches the browser.
 import { NextRequest, NextResponse } from "next/server";
 import { auth } from "@/auth";
-
-const BACKEND_URL =
-  process.env.BACKEND_URL ?? "https://stock-dashboard-backend-634072894074.us-west4.run.app";
+import { getBackendUrl } from "@/lib/backendUrl";
 
 // Only these API paths can be reached through the bridge.
 const ALLOWED: { re: RegExp; methods: string[]; publicOk?: boolean }[] = [
@@ -61,9 +59,13 @@ async function handle(req: NextRequest, ctx: { params: Promise<{ path: string[] 
     if (session?.user?.name) headers["x-user-name"] = session.user.name;
   } else if (email && !key) {
     console.error("INTERNAL_API_KEY is not set on Vercel; signed-in features won't work");
+    return NextResponse.json(
+      { detail: "Signed-in features aren't configured on this server yet" },
+      { status: 503 },
+    );
   }
 
-  const url = `${BACKEND_URL}/api/${p}${req.nextUrl.search}`;
+  const url = `${getBackendUrl()}/api/${p}${req.nextUrl.search}`;
   const body = req.method === "GET" || req.method === "DELETE" ? undefined : await req.text();
   try {
     const res = await fetch(url, { method: req.method, headers, body, cache: "no-store" });

@@ -4,14 +4,11 @@
  * Vercel's edge for 60 s with 30 s stale-while-revalidate.
  */
 import { NextRequest, NextResponse } from "next/server";
+import { getBackendUrl } from "@/lib/backendUrl";
 
 export const revalidate = 60;
 
-const BACKEND_BASE = (
-  process.env.BACKEND_URL ??
-  process.env.NEXT_PUBLIC_API_URL ??
-  "https://stock-dashboard-backend-634072894074.us-west4.run.app"
-).replace(/\/$/, "");
+const BACKEND_BASE = getBackendUrl();
 
 const SYMBOL_RE = /^[A-Z0-9^][A-Z0-9.\-=^]{0,19}$/;
 const PERIODS = new Set(["1mo", "3mo", "6mo", "1y", "2y", "5y"]);

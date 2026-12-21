@@ -1,13 +1,17 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   async rewrites() {
-    return [
-      {
-        source: '/api/backend/:path*',
-        destination:
-          'https://stock-dashboard-backend-634072894074.us-west4.run.app/api/:path*',
-      },
-    ];
+    // fallback: App Router handlers such as /api/backend/news/* run first.
+    // Unmatched /api/backend/* paths still proxy to Cloud Run.
+    return {
+      fallback: [
+        {
+          source: '/api/backend/:path*',
+          destination:
+            `${(process.env.BACKEND_URL || 'https://stock-dashboard-backend-634072894074.us-west4.run.app').replace(/\/$/, '')}/api/:path*`,
+        },
+      ],
+    };
   },
 };
 

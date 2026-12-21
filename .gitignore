@@ -7,7 +7,7 @@ node_modules/
 .autho
 .serviceside
 .env*
-≈
+!.env.example
 .env.local
 StockDash-Board/
 next-env.d.ts

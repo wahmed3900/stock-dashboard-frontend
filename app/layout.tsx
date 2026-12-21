@@ -20,7 +20,13 @@ export const metadata: Metadata = {
     type: "website",
     url: "/",
     siteName: "StockAI",
-    images: [{ url: "/og-image.png", width: 1200, height: 630 }],
+    images: [{ url: "/og-image.png", width: 1200, height: 630, alt: "StockAI AI stock analyzer" }],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "StockAI - AI Stock Analyzer",
+    description: "Automated reading of RSI, MACD, and Bollinger Bands.",
+    images: ["/og-image.png"],
   },
   icons: {
     icon: [
