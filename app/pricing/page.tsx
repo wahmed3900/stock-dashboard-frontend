@@ -5,8 +5,8 @@ import Link from "next/link";
 import { signIn, useSession } from "next-auth/react";
 import AppShell from "@/components/AppShell";
 import { api, Me } from "@/lib/appApi";
+import { checkoutErrorMessage, isStripeCheckoutUrl, planMissingStripePrice, type Plan } from "@/lib/plans";
 
-type Plan = { id: string; name: string; price: number; interval: string; tier: string };
 type Trial = { days: number; fee: number; currency: string } | null;
 
 const TIERS = [
@@ -52,10 +52,10 @@ export default function PricingPage() {
     setCheckout(new URLSearchParams(window.location.search).get("checkout"));
     api<{ plans: Plan[]; trial?: Trial }>("plans")
       .then((r) => {
-        setPlans(r.plans);
+        setPlans(Array.isArray(r.plans) ? r.plans : []);
         setTrial(r.trial ?? null);
       })
-      .catch(() => {});
+      .catch(() => setError("Couldn't load plans. Refresh the page and try again."));
   }, []);
 
   useEffect(() => {
@@ -63,6 +63,7 @@ export default function PricingPage() {
   }, [status]);
 
   const priceOf = (tier: string) => plans.find((p) => p.tier === tier);
+  const checkoutBlocked = plans.some((p) => p.tier !== "free" && planMissingStripePrice(p));
   const current = me?.tier ?? "free";
   const rank: Record<string, number> = { free: 0, basic: 1, pro: 2, premium: 3 };
   // Trial offer: shown to signed-out visitors, and to signed-in free users who haven't used a trial yet.
@@ -73,19 +74,39 @@ export default function PricingPage() {
 
   async function choose(tier: string) {
     setError(null);
-    if (status !== "authenticated") return signIn("google", { callbackUrl: "/pricing" });
+    if (status !== "authenticated") {
+      try {
+        // next-auth still redirects to /api/auth/error when providers fail, even with redirect:false.
+        const providers = await fetch("/api/auth/providers", { cache: "no-store" });
+        if (!providers.ok) {
+          setError("Sign-in isn't available right now. Please try again.");
+          return;
+        }
+        await signIn("google", { callbackUrl: "/pricing" });
+      } catch {
+        setError("Sign-in isn't available right now. Please try again.");
+      }
+      return;
+    }
     const plan = priceOf(tier);
     if (!plan) return setError("Plans are still loading, try again in a moment");
+    if (planMissingStripePrice(plan)) {
+      return setError("Checkout isn't available right now. Paid plans need Stripe price IDs on the backend.");
+    }
     setBusy(tier);
     try {
       const origin = window.location.origin;
-      const r = await api<{ checkout_url: string }>("create-checkout-session", {
+      const r = await api<{ checkout_url?: string; url?: string }>("create-checkout-session", {
         method: "POST",
         body: { plan_id: plan.id, success_url: `${origin}/pricing?checkout=success`, cancel_url: `${origin}/pricing` },
       });
-      window.location.href = r.checkout_url;
+      const checkoutUrl = r.checkout_url ?? r.url;
+      if (!isStripeCheckoutUrl(checkoutUrl)) {
+        throw new Error("Checkout didn't return a Stripe payment link");
+      }
+      window.location.href = checkoutUrl;
     } catch (e) {
-      setError(e instanceof Error ? e.message : "Couldn't start checkout");
+      setError(checkoutErrorMessage(e instanceof Error ? e.message : undefined));
       setBusy(null);
     }
   }
@@ -113,6 +134,11 @@ export default function PricingPage() {
         {checkout === "success" && (
           <div className="rounded-xl border border-emerald-500/20 bg-emerald-500/[0.06] px-4 py-3 text-sm text-emerald-300">
             Thanks for subscribing! Your plan updates within a minute. Refresh this page if it hasn&apos;t yet.
+          </div>
+        )}
+        {checkoutBlocked && (
+          <div className="rounded-xl border border-amber-400/20 bg-amber-400/[0.06] px-4 py-3 text-sm text-amber-200">
+            Paid checkout is paused until Stripe price IDs are configured on the backend.
           </div>
         )}
         {error && <div className="rounded-xl border border-red-500/20 bg-red-500/[0.06] px-4 py-3 text-sm text-red-300">{error}</div>}

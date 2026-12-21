@@ -16,23 +16,44 @@ type Props = {
   category?: string;
 };
 
-const BACKEND = process.env.NEXT_PUBLIC_API_URL ?? "https://stock-bull-bearish.onrender.com";
-
 export default function MarketNews({ symbol, category = "general" }: Props) {
   const [articles, setArticles] = useState<Article[]>([]);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
+    const controller = new AbortController();
     setLoading(true);
-    const url = symbol
-      ? `${BACKEND}/api/news?symbol=${encodeURIComponent(symbol)}`
-      : `${BACKEND}/api/news?category=${category}`;
+    setError(null);
 
-    fetch(url)
-      .then((r) => r.json())
-      .then((d) => setArticles(d.articles ?? []))
-      .catch(() => setArticles([]))
-      .finally(() => setLoading(false));
+    const params = new URLSearchParams();
+    if (symbol) params.set("symbol", symbol);
+    else params.set("category", category);
+
+    fetch(`/api/news?${params.toString()}`, { signal: controller.signal, cache: "no-store" })
+      .then(async (r) => {
+        const text = await r.text();
+        let data: { articles?: Article[]; detail?: string } | null = null;
+        try {
+          data = text ? JSON.parse(text) : null;
+        } catch {
+          data = null;
+        }
+        if (!r.ok) {
+          throw new Error(data?.detail || "News is temporarily unavailable");
+        }
+        setArticles(Array.isArray(data?.articles) ? data!.articles : []);
+      })
+      .catch((err) => {
+        if (controller.signal.aborted) return;
+        setArticles([]);
+        setError(err instanceof Error ? err.message : "News is temporarily unavailable");
+      })
+      .finally(() => {
+        if (!controller.signal.aborted) setLoading(false);
+      });
+
+    return () => controller.abort();
   }, [symbol, category]);
 
   return (
@@ -44,13 +65,16 @@ export default function MarketNews({ symbol, category = "general" }: Props) {
       {loading && (
         <div className="text-sm text-[#71717a] text-center py-6">Loading news…</div>
       )}
-      {!loading && articles.length === 0 && (
+      {!loading && error && (
+        <div className="text-sm text-[#a1a1aa] text-center py-6">{error}. Please try again shortly.</div>
+      )}
+      {!loading && !error && articles.length === 0 && (
         <div className="text-sm text-[#71717a] text-center py-6">No recent news found.</div>
       )}
       <div className="space-y-3">
         {articles.map((a, i) => (
           <a
-            key={i}
+            key={`${a.url}-${i}`}
             href={a.url}
             target="_blank"
             rel="noopener noreferrer"
@@ -73,12 +97,12 @@ export default function MarketNews({ symbol, category = "general" }: Props) {
               )}
               <div className="mt-2 flex items-center gap-2 text-xs text-[#52525b]">
                 <span>{a.source}</span>
-                {a.datetime && (
+                {a.datetime ? (
                   <>
                     <span>·</span>
                     <span>{new Date(a.datetime * 1000).toLocaleDateString()}</span>
                   </>
-                )}
+                ) : null}
               </div>
             </div>
           </a>
@@ -86,4 +110,4 @@ export default function MarketNews({ symbol, category = "general" }: Props) {
       </div>
     </section>
   );
-    }
+}

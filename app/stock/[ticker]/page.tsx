@@ -4,6 +4,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound, permanentRedirect } from "next/navigation";
 import AppShell from "@/components/AppShell";
+import MarketNews from "@/components/MarketNews";
 import { getStock } from "@/lib/fetchStock";
 import { explain } from "@/lib/explain";
 import { fmtPrice } from "@/lib/symbols";
@@ -129,6 +130,8 @@ export default async function TickerPage({ params }: Props) {
             Get AI summaries and alerts
           </Link>
         </section>
+
+        <MarketNews symbol={t.symbol} />
 
         {related.length > 0 && (
           <section className="space-y-3">

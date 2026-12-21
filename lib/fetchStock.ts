@@ -2,9 +2,9 @@
 import { cache } from "react";
 import { normalize, type View } from "@/lib/stockView";
 import { TICKER_REVALIDATE } from "@/lib/site";
+import { getBackendUrl } from "@/lib/backendUrl";
 
-const BACKEND_URL =
-  process.env.BACKEND_URL ?? "https://stock-dashboard-backend-634072894074.us-west4.run.app";
+const BACKEND_URL = getBackendUrl();
 
 // Returns null when the ticker doesn't exist. Throws on outages, so Next.js keeps
 // serving the last good version of the page instead of caching an error.
