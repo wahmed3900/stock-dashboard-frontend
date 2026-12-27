@@ -3,10 +3,43 @@
 import { useEffect, useState } from "react";
 import { signIn, useSession } from "next-auth/react";
 
-type Filing = { date: string; url: string };
+type Trade = {
+  date: string;
+  code: string;
+  action: "buy" | "sell" | "other";
+  shares: number | null;
+  price: number | null;
+  value: number | null;
+  security?: string | null;
+};
+
+type Filing = {
+  date: string;
+  url: string;
+  owner?: string | null;
+  role?: string | null;
+  trades?: Trade[];
+  parseError?: string | null;
+};
 type FilingResponse = { ticker: string; filings: Filing[]; detail?: string };
 
-export default function InsiderFilings({ ticker }: { ticker: string }) {
+function money(n: number | null | undefined) {
+  if (n == null || !Number.isFinite(n)) return "—";
+  return n.toLocaleString("en-US", { style: "currency", currency: "USD", maximumFractionDigits: 0 });
+}
+
+function shares(n: number | null | undefined) {
+  if (n == null || !Number.isFinite(n)) return "—";
+  return n.toLocaleString("en-US");
+}
+
+function actionLabel(trade: Trade) {
+  if (trade.action === "buy") return "Buy";
+  if (trade.action === "sell") return "Sell";
+  return trade.code || "Other";
+}
+
+export default function InsiderFilings({ ticker, days = 90 }: { ticker: string; days?: number }) {
   const { status } = useSession();
   const [data, setData] = useState<FilingResponse | null>(null);
   const [loading, setLoading] = useState(false);
@@ -59,7 +92,7 @@ export default function InsiderFilings({ ticker }: { ticker: string }) {
     setLoading(true);
     setError(null);
     setData(null);
-    fetch(`/api/signal/insider/${encodeURIComponent(ticker)}?limit=20`, { signal: controller.signal, cache: "no-store" })
+    fetch(`/api/signal/insider/${encodeURIComponent(ticker)}?limit=12&days=${days}`, { signal: controller.signal, cache: "no-store" })
       .then(async (response) => {
         const result = (await response.json()) as FilingResponse;
         if (!response.ok) throw new Error(result.detail ?? "Could not load insider filings.");
@@ -71,14 +104,14 @@ export default function InsiderFilings({ ticker }: { ticker: string }) {
       })
       .finally(() => setLoading(false));
     return () => controller.abort();
-  }, [ticker]);
+  }, [ticker, days]);
 
   return (
     <section aria-labelledby="insider-filings-heading" className="rounded-2xl border border-[#1e1e24] p-6">
       <div className="flex flex-wrap items-baseline justify-between gap-2">
         <h2 id="insider-filings-heading" className="text-lg font-semibold text-white">Insider filings</h2>
         <div className="flex items-center gap-3">
-          <span className="text-xs text-[#71717a]">Latest Form 4 reports · SEC EDGAR</span>
+          <span className="text-xs text-[#71717a]">Form 4 buys and sells · SEC EDGAR · last {days} days</span>
           {!error && (
             <button
               type="button"
@@ -97,17 +130,41 @@ export default function InsiderFilings({ ticker }: { ticker: string }) {
         </div>
       </div>
       {followMsg && <p role="status" className="mt-2 text-xs text-[#a1a1aa]">{followMsg}</p>}
-      <p className="mt-1 text-sm text-[#a1a1aa]">Recent filings that report changes in company insiders’ holdings. Filing records may not show whether a trade was a buy or a sale.</p>
+      <p className="mt-1 text-sm text-[#a1a1aa]">
+        Parsed from each Form 4: insider name and role, open-market buys (P) and sells (S), share count, and dollar value.
+      </p>
       {loading && <p className="mt-4 text-sm text-[#71717a]">Loading {ticker} filings…</p>}
       {error && <p role="status" className="mt-4 text-sm text-[#a1a1aa]">{error}</p>}
       {data && (data.filings.length ? (
         <ul className="mt-4 divide-y divide-[#27272a]">
-          {data.filings.map((filing) => (
-            <li key={`${filing.date}-${filing.url}`} className="flex items-center justify-between gap-4 py-3 text-sm">
-              <time dateTime={filing.date} className="text-[#d4d4d8]">{filing.date}</time>
-              <a href={filing.url} target="_blank" rel="noopener noreferrer" className="text-white underline decoration-[#52525b] underline-offset-4 hover:decoration-white">View SEC filing ↗</a>
-            </li>
-          ))}
+          {data.filings.map((filing) => {
+            const trades = filing.trades?.length ? filing.trades : [null];
+            return trades.map((trade, idx) => (
+              <li key={`${filing.date}-${filing.url}-${idx}`} className="flex flex-wrap items-start justify-between gap-4 py-3 text-sm">
+                <div>
+                  <p className="text-[#d4d4d8]">
+                    <time dateTime={trade?.date || filing.date}>{trade?.date || filing.date}</time>
+                    {filing.owner ? ` · ${filing.owner}` : ""}
+                    {filing.role ? ` · ${filing.role}` : ""}
+                  </p>
+                  {trade ? (
+                    <p className="mt-1 text-xs text-[#a1a1aa]">
+                      <span className={trade.action === "buy" ? "text-emerald-400" : trade.action === "sell" ? "text-rose-400" : "text-[#a1a1aa]"}>
+                        {actionLabel(trade)}
+                      </span>
+                      {` · ${shares(trade.shares)} sh`}
+                      {trade.price ? ` @ ${trade.price.toLocaleString("en-US", { style: "currency", currency: "USD" })}` : ""}
+                      {trade.value ? ` · ${money(trade.value)}` : ""}
+                      {trade.security ? ` · ${trade.security}` : ""}
+                    </p>
+                  ) : (
+                    <p className="mt-1 text-xs text-[#71717a]">{filing.parseError ?? "Trade details unavailable for this filing."}</p>
+                  )}
+                </div>
+                <a href={filing.url} target="_blank" rel="noopener noreferrer" className="text-white underline decoration-[#52525b] underline-offset-4 hover:decoration-white">View SEC filing ↗</a>
+              </li>
+            ));
+          })}
         </ul>
       ) : <p className="mt-4 text-sm text-[#71717a]">No recent Form 4 filings found for {data.ticker}.</p>)}
     </section>

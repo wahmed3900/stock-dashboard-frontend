@@ -8,6 +8,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { url: `${SITE_URL}/`, lastModified: now, changeFrequency: "daily", priority: 1 },
     { url: `${SITE_URL}/stock`, lastModified: now, changeFrequency: "weekly", priority: 0.9 },
     { url: `${SITE_URL}/pricing`, lastModified: now, changeFrequency: "monthly", priority: 0.6 },
+    { url: `${SITE_URL}/signals`, lastModified: now, changeFrequency: "daily", priority: 0.7 },
     ...TICKERS.map((t) => ({
       url: `${SITE_URL}/stock/${t.slug}`,
       lastModified: now,
