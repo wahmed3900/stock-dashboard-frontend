@@ -147,7 +147,17 @@ export default function CryptoTradingPage() {
   };
 
   if (status === "loading") return <AppShell><div className="p-8 text-center text-gray-400">Loading…</div></AppShell>;
-  if (status !== "authenticated") return <AppShell><div className="max-w-5xl mx-auto px-4 py-8"><SignInCard what="crypto trading" /></div></AppShell>;
+  if (status !== "authenticated") return (
+    <AppShell>
+      <main className="mx-auto w-full max-w-4xl space-y-6 p-4 sm:p-6">
+        <div>
+          <h1 className="text-2xl font-bold tracking-tight text-white">Crypto Trading</h1>
+          <p className="mt-1 text-sm text-[#71717a]">Sign in to view the connected crypto account.</p>
+        </div>
+        <SignInCard what="crypto trading" detail="Sign in with Google to open crypto trading for an approved account." />
+      </main>
+    </AppShell>
+  );
   if (forbidden) {
     return (
       <AppShell>

@@ -83,7 +83,11 @@ export default function WatchlistPage() {
         {status === "loading" || (status === "authenticated" && !me && !error) ? (
           <p className="text-sm text-[#71717a]">Loading…</p>
         ) : status === "unauthenticated" ? (
-          <SignInCard what="use your watchlist" />
+          <SignInCard
+            what="use your watchlist"
+            premium
+            detail="Premium saves up to 50 symbols with prices. Sign in with Google, then upgrade if you are not on Premium yet."
+          />
         ) : me && !me.is_premium ? (
           <UpgradeCard feature="The watchlist" />
         ) : (

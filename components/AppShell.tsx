@@ -10,7 +10,7 @@ const NAV = [
   { href: "/stock", label: "Markets" },
   { href: "/watchlist", label: "Watchlist", premium: true },
   { href: "/alerts", label: "Alerts", premium: true },
-  { href: "/paper-trading", label: "Paper Trading", premium: true },
+  { href: "/paper-trading", label: "Paper Trading" },
   { href: "/ai-trading-agent", label: "AI Trading Agent" },
   { href: "/trading-rules", label: "Trading Rules" },
   { href: "/pricing", label: "Pricing" },
@@ -155,13 +155,31 @@ export function UpgradeCard({ feature }: { feature: string }) {
   );
 }
 
-export function SignInCard({ what }: { what: string }) {
+export function SignInCard({
+  what,
+  detail,
+  premium = false,
+}: {
+  what: string;
+  detail?: string;
+  premium?: boolean;
+}) {
   return (
     <div className="rounded-2xl border border-[#1e1e24] p-6 sm:p-8">
-      <h2 className="text-xl font-semibold text-white">Sign in to {what}</h2>
-      <p className="mt-2 text-sm text-[#a1a1aa]">Use your Google account. It takes a few seconds.</p>
-      <div className="mt-5">
+      {premium && (
+        <p className="text-xs font-semibold uppercase tracking-wide text-amber-300">Premium feature</p>
+      )}
+      <h2 className={`${premium ? "mt-2" : ""} text-xl font-semibold text-white`}>Sign in to {what}</h2>
+      <p className="mt-2 max-w-prose text-sm leading-relaxed text-[#a1a1aa]">
+        {detail ?? "Use your Google account. It takes a few seconds."}
+      </p>
+      <div className="mt-5 flex flex-wrap items-center gap-3">
         <AuthButton />
+        {premium && (
+          <Link href="/pricing" className="text-sm text-[#a1a1aa] underline hover:text-white">
+            See Premium plans
+          </Link>
+        )}
       </div>
     </div>
   );

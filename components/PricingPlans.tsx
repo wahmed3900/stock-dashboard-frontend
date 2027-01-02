@@ -109,7 +109,7 @@ export default function PricingPlans({
     const plan = priceOf(tier);
     if (!plan) return setError("Plans are still loading, try again in a moment");
     if (planMissingStripePrice(plan)) {
-      return setError("Checkout isn't available right now. Paid plans need Stripe price IDs on the backend.");
+      return setError("Checkout isn't available right now. You can still use the free dashboard.");
     }
     setBusy(tier);
     try {
@@ -124,7 +124,12 @@ export default function PricingPlans({
       }
       window.location.href = checkoutUrl;
     } catch (e) {
-      setError(checkoutErrorMessage(e instanceof Error ? e.message : undefined));
+      const raw = checkoutErrorMessage(e instanceof Error ? e.message : undefined);
+      setError(
+        /Stripe price IDs/i.test(raw)
+          ? "Checkout isn't available right now. You can still use the free dashboard."
+          : raw,
+      );
       setBusy(null);
     }
   }
@@ -161,7 +166,7 @@ export default function PricingPlans({
         )}
         {checkoutBlocked && (
           <div className="rounded-xl border border-amber-400/20 bg-amber-400/[0.06] px-4 py-3 text-sm text-amber-200">
-            Paid checkout is paused until Stripe price IDs are configured on the backend.
+            Paid checkout isn&apos;t available right now. You can still use the free dashboard.
           </div>
         )}
         {error && <div className="rounded-xl border border-red-500/20 bg-red-500/[0.06] px-4 py-3 text-sm text-red-300">{error}</div>}

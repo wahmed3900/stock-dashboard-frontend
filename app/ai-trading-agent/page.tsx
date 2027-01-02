@@ -245,7 +245,16 @@ export default function AiTradingAgentPage() {
     return (
       <AppShell>
         <main className="mx-auto w-full max-w-6xl space-y-6 p-4 sm:p-6">
-          <SignInCard what="use the AI Trading Agent" />
+          <div>
+            <h1 className="text-2xl font-bold tracking-tight text-white">AI Trading Agent</h1>
+            <p className="mt-1 max-w-2xl text-sm text-[#a1a1aa]">
+              Walk a strategy through research, paper testing, and risk checks. Sign in to open the workspace.
+            </p>
+          </div>
+          <SignInCard
+            what="use the AI Trading Agent"
+            detail="Sign in with Google to create a strategy, paper-trade it, and review the risk checks."
+          />
           <MyRulesPanel collapsible defaultOpen={false} heading="StockAI Trading Rules" />
         </main>
       </AppShell>
@@ -281,17 +290,27 @@ export default function AiTradingAgentPage() {
           </div>
         )}
 
-        <section className="rounded-2xl border border-[#1e1e24] p-4 sm:p-5">
-          <h2 className="text-sm font-semibold uppercase tracking-wide text-[#a1a1aa]">Onboarding checklist</h2>
-          <ul className="mt-3 grid gap-2 text-sm text-[#d4d4d8] sm:grid-cols-2">
-            <li>{cfg?.alpaca_keys_configured ? "✓" : "○"} Set <code>ALPACA_API_KEY</code> and <code>ALPACA_SECRET_KEY</code> in Vercel</li>
-            <li>{cfg?.webhook_secret_configured ? "✓" : "○"} Set <code>TRADINGVIEW_WEBHOOK_SECRET</code> in Vercel</li>
-            <li>{cfg?.paper_mode !== false ? "✓" : "○"} Keep paper mode on (`ALPACA_PAPER=true` is optional; paper is the default)</li>
-            <li>{cfg?.mongodb_configured ? "✓" : "○"} Set <code>MONGODB_URI</code> so strategies and webhook logs persist</li>
-            <li>○ Paste <code>{origin || "https://your-domain"}/api/tradingview/webhook</code> into the TradingView alert webhook URL</li>
-            <li>○ Put the generated JSON in the alert message and replace the secret placeholder</li>
-          </ul>
-        </section>
+        {process.env.NODE_ENV === "development" ? (
+          <section className="rounded-2xl border border-[#1e1e24] p-4 sm:p-5">
+            <h2 className="text-sm font-semibold uppercase tracking-wide text-[#a1a1aa]">Developer setup</h2>
+            <ul className="mt-3 grid gap-2 text-sm text-[#d4d4d8] sm:grid-cols-2">
+              <li>{cfg?.alpaca_keys_configured ? "✓" : "○"} Set <code>ALPACA_API_KEY</code> and <code>ALPACA_SECRET_KEY</code> in Vercel</li>
+              <li>{cfg?.webhook_secret_configured ? "✓" : "○"} Set <code>TRADINGVIEW_WEBHOOK_SECRET</code> in Vercel</li>
+              <li>{cfg?.paper_mode !== false ? "✓" : "○"} Keep paper mode on (`ALPACA_PAPER=true` is optional; paper is the default)</li>
+              <li>{cfg?.mongodb_configured ? "✓" : "○"} Set <code>MONGODB_URI</code> so strategies and webhook logs persist</li>
+              <li>○ Paste <code>{origin || "https://your-domain"}/api/tradingview/webhook</code> into the TradingView alert webhook URL</li>
+              <li>○ Put the generated JSON in the alert message and replace the secret placeholder</li>
+            </ul>
+          </section>
+        ) : (
+          <section className="rounded-2xl border border-[#1e1e24] p-4 sm:p-5">
+            <h2 className="text-sm font-semibold text-white">How to use this workspace</h2>
+            <p className="mt-2 max-w-prose text-sm leading-relaxed text-[#a1a1aa]">
+              Create a strategy, then move it through the six stages. Paper mode stays on unless the account owner
+              turns it off. If a connection is missing, the status cards below will say so.
+            </p>
+          </section>
+        )}
 
         <section className="grid gap-4 lg:grid-cols-[240px_1fr]">
           <div className="space-y-3 rounded-2xl border border-[#1e1e24] p-4">

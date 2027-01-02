@@ -102,7 +102,7 @@ export default function OpenPositions({ userId, dark }: Props) {
         )}
 
         {!loading && !error && positions.length === 0 && (
-          <p className={`text-sm ${muted}`}>No open positions.</p>
+          <p className={`text-sm ${muted}`}>No open positions yet. New paper trades will show up here.</p>
         )}
 
         {positions.length > 0 && (

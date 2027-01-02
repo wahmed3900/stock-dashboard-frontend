@@ -138,7 +138,17 @@ export default function LiveTradingPage() {
   };
 
   if (status === "loading") return <AppShell><div className="p-8 text-center text-gray-400">Loading…</div></AppShell>;
-  if (status !== "authenticated") return <AppShell><SignInCard what="live trading" /></AppShell>;
+  if (status !== "authenticated") return (
+    <AppShell>
+      <main className="mx-auto w-full max-w-4xl space-y-6 p-4 sm:p-6">
+        <div>
+          <h1 className="text-2xl font-bold tracking-tight text-white">Live Trading</h1>
+          <p className="mt-1 text-sm text-[#71717a]">Sign in to view the connected brokerage account.</p>
+        </div>
+        <SignInCard what="live trading" detail="Sign in with Google to open live trading for an approved account." />
+      </main>
+    </AppShell>
+  );
 
   return (
     <AppShell>
@@ -150,7 +160,7 @@ export default function LiveTradingPage() {
             <p className="text-sm text-gray-400 mt-1">Alpaca Markets · RSI + MACD + ATR · bracket orders</p>
             {alpacaConnected === false && (
               <span className="inline-block mt-1 text-xs bg-red-900/40 text-red-400 border border-red-800 px-2 py-0.5 rounded">
-                Alpaca not connected — add API keys to Cloud Run
+                Brokerage account is not connected yet. Refresh after the account owner finishes setup.
               </span>
             )}
             {alpacaConnected === true && (

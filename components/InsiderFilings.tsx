@@ -109,7 +109,7 @@ export default function InsiderFilings({ ticker }: { ticker: string }) {
             </li>
           ))}
         </ul>
-      ) : <p className="mt-4 text-sm text-[#71717a]">No recent Form 4 filings found for {data.ticker}.</p>)}
+      ) : <p className="mt-4 text-sm text-[#71717a]">No recent Form 4 filings for {data.ticker}. Try another stock, or check back after the next filing day.</p>)}
     </section>
   );
 }

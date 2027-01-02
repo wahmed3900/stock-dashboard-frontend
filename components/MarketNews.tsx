@@ -69,7 +69,9 @@ export default function MarketNews({ symbol, category = "general" }: Props) {
         <div className="text-sm text-[#a1a1aa] text-center py-6">{error}. Please try again shortly.</div>
       )}
       {!loading && !error && articles.length === 0 && (
-        <div className="text-sm text-[#71717a] text-center py-6">No recent news found.</div>
+        <div className="text-sm text-[#71717a] text-center py-6">
+          No recent news for this lookup. Try another symbol, or check back in a few minutes.
+        </div>
       )}
       <div className="space-y-3">
         {articles.map((a, i) => (

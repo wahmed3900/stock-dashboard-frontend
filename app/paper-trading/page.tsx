@@ -15,10 +15,11 @@ export default function PaperTradingPage() {
   const userId   = user?.uid ?? null;
 
   /* ── theme ── */
-  const [dark, setDark] = useState(false);
+  const [dark, setDark] = useState(true);
 
   useEffect(() => {
     const saved = localStorage.getItem("ptTheme");
+    if (saved === "light") setDark(false);
     if (saved === "dark") setDark(true);
   }, []);
 
@@ -33,7 +34,16 @@ export default function PaperTradingPage() {
   if (status === "unauthenticated") {
     return (
       <AppShell>
-        <SignInCard what="paper trading" />
+        <main className="mx-auto w-full max-w-4xl space-y-6 p-4 sm:p-6">
+          <div>
+            <h1 className="text-2xl font-bold tracking-tight text-white">Paper Trading</h1>
+            <p className="mt-1 text-sm text-[#71717a]">Practice positions with fake money. Sign in to see the paper account.</p>
+          </div>
+          <SignInCard
+            what="paper trading"
+            detail="Paper trading uses practice money only. Sign in with Google to view positions, signals, and trade history."
+          />
+        </main>
       </AppShell>
     );
   }
@@ -52,7 +62,7 @@ export default function PaperTradingPage() {
           <div className="flex items-center justify-between">
             <div>
               <h1 className="text-2xl font-bold tracking-tight">
-                StockAI — Paper Trading
+                Paper Trading
               </h1>
               <p className={`text-sm mt-0.5 ${dark ? "text-gray-400" : "text-gray-500"}`}>
                 AI-powered paper positions · Bot 1 signal engine

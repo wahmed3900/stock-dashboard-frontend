@@ -106,7 +106,11 @@ export default function AlertsPage() {
         {status === "loading" || (status === "authenticated" && !me && !error) ? (
           <p className="text-sm text-[#71717a]">Loading…</p>
         ) : status === "unauthenticated" ? (
-          <SignInCard what="set price alerts" />
+          <SignInCard
+            what="set price alerts"
+            premium
+            detail="Premium can email or text you when a symbol crosses your price. Sign in with Google, then upgrade if you are not on Premium yet."
+          />
         ) : me && !me.is_premium ? (
           <UpgradeCard feature="Price alerts" />
         ) : me ? (
@@ -144,7 +148,9 @@ export default function AlertsPage() {
               {alerts === null ? (
                 <p className="text-sm text-[#71717a]">Loading…</p>
               ) : active.length === 0 ? (
-                <p className="rounded-2xl border border-dashed border-[#27272a] p-6 text-center text-sm text-[#71717a]">No active alerts.</p>
+                <p className="rounded-2xl border border-dashed border-[#27272a] p-6 text-center text-sm text-[#71717a]">
+                  No active alerts yet. Create one above to get an email when a price is hit.
+                </p>
               ) : (
                 <ul className="divide-y divide-[#1e1e24] rounded-2xl border border-[#1e1e24]">
                   {active.map((a) => (
