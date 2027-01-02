@@ -154,7 +154,7 @@ export default function PricingPlans({
           <p className="mt-1 text-sm text-[#71717a]">Monthly, cancel anytime. For educational purposes only, not investment advice.</p>
         </div>
 
-        {offerTrial && trial && (
+        {offerTrial && trial && !checkoutBlocked && (
           <div className="rounded-xl border border-emerald-500/20 bg-emerald-500/[0.06] px-4 py-3 text-sm text-emerald-300">
             New subscribers can try Starter or Premium for {trial.days} days for {trialFee}. After the trial, the monthly plan price starts automatically.
           </div>
@@ -188,7 +188,7 @@ export default function PricingPlans({
                   {monthly}
                   <span className="text-sm font-normal text-[#71717a]"> / month</span>
                 </p>
-                {t.key !== "free" && offerTrial && trial && (
+                {t.key !== "free" && offerTrial && trial && !checkoutBlocked && (
                   <p className="mt-1 text-sm font-medium text-emerald-400">
                     Try {trial.days} days for {trialFee}, then {monthly}/month
                   </p>
@@ -221,18 +221,20 @@ export default function PricingPlans({
                   ) : (
                     <button
                       onClick={() => choose(t.key)}
-                      disabled={busy !== null}
+                      disabled={busy !== null || checkoutBlocked}
                       className={`w-full rounded-lg px-4 py-2 text-sm font-medium disabled:opacity-50 ${highlight ? "bg-amber-300 text-black hover:bg-amber-200" : "bg-white text-black hover:bg-zinc-200"}`}
                     >
-                      {busy === t.key
-                        ? "Opening checkout…"
-                        : offerTrial && trial
-                          ? status === "authenticated"
-                            ? `Try ${trial.days} days for ${trialFee}`
-                            : `Sign in to try ${trial.days} days for ${trialFee}`
-                          : status === "authenticated"
-                            ? `Get ${t.title}`
-                            : `Sign in to get ${t.title}`}
+                      {checkoutBlocked
+                        ? "Checkout unavailable"
+                        : busy === t.key
+                          ? "Opening checkout…"
+                          : offerTrial && trial
+                            ? status === "authenticated"
+                              ? `Try ${trial.days} days for ${trialFee}`
+                              : `Sign in to try ${trial.days} days for ${trialFee}`
+                            : status === "authenticated"
+                              ? `Get ${t.title}`
+                              : `Sign in to get ${t.title}`}
                     </button>
                   )}
                 </div>

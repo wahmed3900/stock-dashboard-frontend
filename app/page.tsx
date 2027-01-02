@@ -279,7 +279,7 @@ export default function StockDashboard() {
                   <div className="flex flex-col items-start gap-2 sm:items-end">
                     {view.source && (
                       <span className="bg-[#14532d] text-emerald-300 text-xs px-2.5 py-1 rounded-full font-medium">
-                        {view.source} · may be delayed
+                        {/delayed/i.test(view.source) ? view.source : `${view.source} · may be delayed`}
                       </span>
                     )}
                     <button
