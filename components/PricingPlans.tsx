@@ -246,7 +246,7 @@ export default function PricingPlans({
         <p className="text-xs text-[#71717a]">
           Payments are handled securely by Stripe. Plans renew monthly until you cancel; cancelling keeps access until the end
           of the billing period.
-          {trial && (
+          {trial && !checkoutBlocked && (
             <>
               {" "}New subscribers can start with a {trial.days}-day trial for {trialFee}, charged today. Unless you cancel before
               the trial ends, your plan&apos;s monthly price starts automatically. One trial per account.
