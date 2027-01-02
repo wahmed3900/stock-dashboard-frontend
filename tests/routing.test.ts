@@ -66,6 +66,22 @@ test("checkout guards empty Stripe price IDs and unsafe redirects", () => {
   assert.match(checkoutErrorMessage("No such price"), /Stripe price IDs/);
 });
 
+test("My Rules page stays public and omits paper-account secrets", async () => {
+  const { readFile } = await import("node:fs/promises");
+  const page = await readFile(new URL("../app/my-rules/page.tsx", import.meta.url), "utf8");
+  const nav = await readFile(new URL("../components/AppShell.tsx", import.meta.url), "utf8");
+
+  assert.match(nav, /href: "\/my-rules"/);
+  assert.match(page, /Paper-trading bot rules/);
+  assert.match(page, /Passive-income investing rules/);
+  assert.match(page, /Not financial advice/);
+  assert.match(page, /Rep\. Jared Moskowitz/);
+  assert.match(page, /FXAIX/);
+  assert.doesNotMatch(page, /PA3I18EFOC2E/);
+  assert.doesNotMatch(page, /100,091/);
+  assert.doesNotMatch(page, /Open Positions/i);
+});
+
 test("pricing fallbacks keep Starter and Premium prices visible", () => {
   assert.equal(formatMonthlyPrice(findPlan(FALLBACK_PLANS, "pro")?.price), "$12");
   assert.equal(formatMonthlyPrice(findPlan(FALLBACK_PLANS, "premium")?.price), "$50");

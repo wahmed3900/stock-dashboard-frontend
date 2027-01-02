@@ -11,6 +11,7 @@ const NAV = [
   { href: "/alerts", label: "Alerts", premium: true },
   { href: "/paper-trading", label: "Paper Trading", premium: true },
   { href: "/ai-trading-agent", label: "AI Trading Agent" },
+  { href: "/my-rules", label: "My Rules" },
   { href: "/pricing", label: "Pricing" },
 ];
 
