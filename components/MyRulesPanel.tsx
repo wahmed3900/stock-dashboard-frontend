@@ -2,10 +2,10 @@
 
 import { useState, type ReactNode } from "react";
 import Link from "next/link";
-import { BOTS, GUARDRAILS, PASSIVE_INCOME, STAGE_RULES, type StageId } from "@/lib/myRules";
+import { GUARDRAILS, MODULES, PASSIVE_INCOME, STAGE_RULES, type StageId } from "@/lib/myRules";
 
 const JUMP = [
-  { href: "#paper-bots", label: "Paper bots" },
+  { href: "#paper-bots", label: "Trading modules" },
   { href: "#guardrails", label: "Guardrails" },
   { href: "#stage-rules", label: "By stage" },
   { href: "#passive-income", label: "Passive income" },
@@ -15,8 +15,8 @@ export function MyRulesDisclaimer() {
   return (
     <aside className="rounded-xl border border-amber-400/20 bg-amber-400/[0.06] px-4 py-3 text-sm leading-relaxed text-amber-100">
       <strong className="font-semibold text-amber-200">Not financial advice.</strong> Educational only.
-      Paper-trading rules describe practice-money software. Passive-income notes are personal rules, not a
-      recommendation to buy or sell anything. Do your own research.
+      These trading and investing rules are general product guidance, not a recommendation to buy or sell
+      anything. Do your own research.
     </aside>
   );
 }
@@ -24,18 +24,10 @@ export function MyRulesDisclaimer() {
 export function StageRules({ stage }: { stage: StageId }) {
   const block = STAGE_RULES[stage];
   return (
-    <div className="rounded-xl border border-[#27272a] bg-[#18181b] p-4">
-      <p className="text-xs font-semibold uppercase tracking-wide text-[#71717a]">My Rules · this stage</p>
-      <h3 className="mt-1 text-sm font-semibold text-white">{block.title}</h3>
-      <ul className="mt-2 space-y-1.5 text-sm leading-relaxed text-[#d4d4d8]">
-        {block.rules.map((rule) => (
-          <li key={rule} className="flex gap-2">
-            <span className="mt-2 h-1 w-1 shrink-0 rounded-full bg-zinc-500" aria-hidden />
-            <span>{rule}</span>
-          </li>
-        ))}
-      </ul>
-    </div>
+    <p className="text-xs leading-relaxed text-[#a1a1aa]">
+      <span className="font-medium text-[#d4d4d8]">{block.title}: </span>
+      {block.rules.join(" · ")}
+    </p>
   );
 }
 
@@ -43,7 +35,7 @@ export default function MyRulesPanel({
   collapsible = false,
   defaultOpen = true,
   showStageMap = true,
-  heading = "My Rules",
+  heading = "StockAI Trading Rules",
 }: {
   collapsible?: boolean;
   defaultOpen?: boolean;
@@ -68,27 +60,27 @@ export default function MyRulesPanel({
       <section id="paper-bots" className="scroll-mt-6 space-y-4">
         <SectionHead
           kicker="Part 1"
-          title="Paper-trading bot rules"
-          blurb="Alpaca paper account only. Practice money. These bots never touch live trading servers."
+          title="Paper-trading rules"
+          blurb="Use these as followable rules for paper trading. Practice money only. Live servers stay locked."
         />
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-          <Stat label="Account type" value="Paper" hint="Fake money only" />
-          <Stat label="Active engines" value="3 bots" hint="Crypto entries paused" />
+          <Stat label="Account type" value="Paper" hint="Practice money first" />
+          <Stat label="Modules" value="Separate books" hint="Each module has its own budget" />
           <Stat label="Daily kill-switch" value="−3%" hint="Halts new trades" />
         </div>
         <div className="grid gap-3 sm:grid-cols-2">
-          {BOTS.map((bot) => (
-            <BotCard key={bot.name} {...bot} />
+          {MODULES.map((mod) => (
+            <ModuleCard key={mod.name} {...mod} />
           ))}
           <div className="rounded-2xl border border-[#1e1e24] p-5 space-y-3">
-            <h3 className="text-base font-semibold text-white">How the shared paper account is split</h3>
+            <h3 className="text-base font-semibold text-white">Keep module budgets separate</h3>
             <ul className="space-y-2 text-sm text-[#d4d4d8]">
-              <li>Bot 1: about 16% (stocks + one option)</li>
-              <li>Bot 2: up to 40%</li>
-              <li>Bot 3: up to 30% collateral</li>
+              <li>Main trader: a small stock sleeve plus one option</li>
+              <li>Copy-trade: up to 40% of equity</li>
+              <li>Wheel: up to 30% collateral</li>
               <li>Cash reserve: at least 10%</li>
             </ul>
-            <p className="text-xs text-[#71717a]">Each bot tags its own orders so the budgets stay separate.</p>
+            <p className="text-xs text-[#71717a]">Each module tags its own orders so the budgets stay separate.</p>
           </div>
         </div>
       </section>
@@ -97,7 +89,7 @@ export default function MyRulesPanel({
         <SectionHead
           kicker="Safety"
           title="Built-in guardrails"
-          blurb="These rules sit above every bot. They exist to keep practice trading contained."
+          blurb="These rules sit above every module. They keep practice trading contained."
         />
         <div className="grid gap-3 sm:grid-cols-2">
           {GUARDRAILS.map((g) => (
@@ -111,11 +103,13 @@ export default function MyRulesPanel({
           <SectionHead
             kicker="AI Trading Agent"
             title="Rules by stage"
-            blurb="Same playbook, mapped onto Research → Build → Optimise → Forward Test → Risk → Live Trade."
+            blurb="The same rules, mapped onto Research → Build → Optimise → Forward Test → Risk → Live Trade."
           />
           <div className="grid gap-3 sm:grid-cols-2">
             {(Object.keys(STAGE_RULES) as StageId[]).map((stage) => (
-              <StageRules key={stage} stage={stage} />
+              <div key={stage} className="rounded-xl border border-[#27272a] bg-[#18181b] p-4">
+                <StageRules stage={stage} />
+              </div>
             ))}
           </div>
         </section>
@@ -124,8 +118,8 @@ export default function MyRulesPanel({
       <section id="passive-income" className="scroll-mt-6 space-y-4">
         <SectionHead
           kicker="Part 2"
-          title="Passive-income investing rules"
-          blurb="Real-money investing rules. Dividends first. Growth is a small, automatic core."
+          title="Passive-income investing principles"
+          blurb="General real-money principles. Dividends first. Growth stays a small, automatic core."
         />
         <ol className="space-y-3">
           {PASSIVE_INCOME.map((rule) => (
@@ -142,13 +136,17 @@ export default function MyRulesPanel({
 
   if (!collapsible) {
     return (
-      <div id="my-rules" className="space-y-6">
+      <div id="trading-rules" className="space-y-6">
         {body}
       </div>
     );
   }
 
-  return <CollapsibleRules heading={heading} defaultOpen={defaultOpen}>{body}</CollapsibleRules>;
+  return (
+    <CollapsibleRules heading={heading} defaultOpen={defaultOpen}>
+      {body}
+    </CollapsibleRules>
+  );
 }
 
 function CollapsibleRules({
@@ -163,24 +161,26 @@ function CollapsibleRules({
   const [open, setOpen] = useState(defaultOpen);
   return (
     <details
-      id="my-rules"
+      id="trading-rules"
       open={open}
       onToggle={(e) => setOpen(e.currentTarget.open)}
       className="rounded-2xl border border-[#1e1e24] p-4 sm:p-5"
     >
       <summary className="cursor-pointer list-none">
-        <div className="flex flex-wrap items-start justify-between gap-3">
+        <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <p className="text-xs font-semibold uppercase tracking-wide text-[#71717a]">Owner playbook</p>
+            <p className="text-xs font-semibold uppercase tracking-wide text-[#71717a]">StockAI feature</p>
             <h2 className="mt-1 text-lg font-semibold text-white">{heading}</h2>
             <p className="mt-1 max-w-2xl text-sm text-[#a1a1aa]">
-              Paper-bot rules, guardrails, stage checks, and passive-income rules.
+              Paper-trading rules, guardrails, and passive-income principles.
             </p>
           </div>
           <div className="flex items-center gap-3">
-            <span className="text-xs text-[#a1a1aa]">{open ? "Hide rules" : "Show rules"}</span>
+            <span className="rounded-lg border border-[#27272a] px-3 py-1.5 text-sm text-white">
+              {open ? "Hide trading rules" : "Show trading rules"}
+            </span>
             <Link
-              href="/my-rules"
+              href="/trading-rules"
               className="text-xs text-[#a1a1aa] underline hover:text-white"
               onClick={(e) => e.stopPropagation()}
             >
@@ -214,7 +214,7 @@ function Stat({ label, value, hint }: { label: string; value: string; hint: stri
   );
 }
 
-function BotCard({
+function ModuleCard({
   name,
   status,
   tone,
@@ -223,14 +223,14 @@ function BotCard({
 }: {
   name: string;
   status: string;
-  tone: "active" | "paused" | "ideas";
+  tone: "core" | "optional" | "ideas";
   summary: string;
   rules: string[];
 }) {
   const badge =
-    tone === "active"
+    tone === "core"
       ? "border-emerald-500/30 text-emerald-300"
-      : tone === "paused"
+      : tone === "optional"
         ? "border-amber-400/30 text-amber-300"
         : "border-zinc-600 text-zinc-300";
 

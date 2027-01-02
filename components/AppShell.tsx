@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import AuthButton from "@/components/AuthButton";
@@ -12,19 +12,27 @@ const NAV = [
   { href: "/alerts", label: "Alerts", premium: true },
   { href: "/paper-trading", label: "Paper Trading", premium: true },
   { href: "/ai-trading-agent", label: "AI Trading Agent" },
-  { href: "/my-rules", label: "My Rules" },
+  { href: "/trading-rules", label: "Trading Rules" },
   { href: "/pricing", label: "Pricing" },
 ];
 
 export default function AppShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
-  const mobileNavRef = useRef<HTMLElement>(null);
+  const [menuOpen, setMenuOpen] = useState(false);
   const isActive = (href: string) => (href === "/" ? pathname === "/" : pathname?.startsWith(href));
 
   useEffect(() => {
-    const active = mobileNavRef.current?.querySelector<HTMLElement>("[data-active='true']");
-    active?.scrollIntoView({ inline: "center", block: "nearest" });
+    setMenuOpen(false);
   }, [pathname]);
+
+  useEffect(() => {
+    if (!menuOpen) return;
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setMenuOpen(false);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [menuOpen]);
 
   return (
     <div className="flex min-h-screen bg-[#09090b] text-[#f4f4f5] font-sans antialiased">
@@ -56,24 +64,41 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
       <div className="flex-1 flex flex-col min-w-0">
         {/* Mobile: brand, sign-in and nav (the sidebar is hidden below md) */}
         <div className="md:hidden border-b border-[#1e1e24]">
-          <div className="flex h-14 items-center justify-between px-4">
+          <div className="flex h-14 items-center justify-between gap-3 px-4">
             <Link href="/" className="text-lg font-bold tracking-tight text-white">StockAI</Link>
-            <AuthButton />
-          </div>
-          <nav ref={mobileNavRef} className="flex gap-1 overflow-x-auto px-3 pb-2">
-            {NAV.map((n) => (
-              <Link
-                key={n.href}
-                href={n.href}
-                data-active={isActive(n.href) ? "true" : "false"}
-                className={`whitespace-nowrap rounded-lg px-3 py-1.5 text-sm ${
-                  isActive(n.href) ? "bg-[#18181b] text-white" : "text-[#a1a1aa]"
-                }`}
+            <div className="flex items-center gap-2">
+              <AuthButton />
+              <button
+                type="button"
+                className="rounded-lg border border-[#27272a] px-3 py-1.5 text-sm text-white"
+                aria-expanded={menuOpen}
+                aria-controls="mobile-nav"
+                onClick={() => setMenuOpen((open) => !open)}
               >
-                {n.label}
-              </Link>
-            ))}
-          </nav>
+                {menuOpen ? "Close" : "Menu"}
+              </button>
+            </div>
+          </div>
+          {menuOpen && (
+            <nav id="mobile-nav" className="space-y-1 px-3 pb-3">
+              {NAV.map((n) => (
+                <Link
+                  key={n.href}
+                  href={n.href}
+                  className={`flex items-center justify-between rounded-lg px-3 py-2 text-sm ${
+                    isActive(n.href) ? "bg-[#18181b] text-white" : "text-[#a1a1aa]"
+                  }`}
+                >
+                  {n.label}
+                  {n.premium && (
+                    <span className="rounded-full border border-amber-400/30 px-1.5 py-px text-[10px] font-semibold uppercase tracking-wide text-amber-300">
+                      Premium
+                    </span>
+                  )}
+                </Link>
+              ))}
+            </nav>
+          )}
         </div>
 
         {children}

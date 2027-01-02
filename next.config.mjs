@@ -1,5 +1,8 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
+  async redirects() {
+    return [{ source: "/my-rules", destination: "/trading-rules", permanent: true }];
+  },
   async rewrites() {
     // fallback: App Router handlers such as /api/backend/news/* run first.
     // Unmatched /api/backend/* paths still proxy to Cloud Run.

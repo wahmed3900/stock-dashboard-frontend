@@ -66,26 +66,35 @@ test("checkout guards empty Stripe price IDs and unsafe redirects", () => {
   assert.match(checkoutErrorMessage("No such price"), /Stripe price IDs/);
 });
 
-test("My Rules stay public, appear on the AI Trading Agent, and omit paper-account secrets", async () => {
+test("Trading Rules stay public, appear on the AI Trading Agent, and omit paper-account secrets", async () => {
   const { readFile } = await import("node:fs/promises");
-  const page = await readFile(new URL("../app/my-rules/page.tsx", import.meta.url), "utf8");
+  const page = await readFile(new URL("../app/trading-rules/page.tsx", import.meta.url), "utf8");
+  const legacy = await readFile(new URL("../app/my-rules/page.tsx", import.meta.url), "utf8");
   const panel = await readFile(new URL("../components/MyRulesPanel.tsx", import.meta.url), "utf8");
   const rules = await readFile(new URL("../lib/myRules.ts", import.meta.url), "utf8");
   const agent = await readFile(new URL("../app/ai-trading-agent/page.tsx", import.meta.url), "utf8");
   const nav = await readFile(new URL("../components/AppShell.tsx", import.meta.url), "utf8");
+  const sitemap = await readFile(new URL("../app/sitemap.ts", import.meta.url), "utf8");
   const publicRules = `${page}\n${panel}\n${rules}`;
 
-  assert.match(nav, /href: "\/my-rules"/);
-  assert.match(page, /MyRulesPanel/);
-  assert.match(agent, /MyRulesPanel/);
-  assert.match(agent, /StageRules/);
-  assert.match(panel, /Paper-trading bot rules/);
-  assert.match(panel, /Passive-income investing rules/);
+  assert.match(nav, /href: "\/trading-rules"/);
+  assert.match(nav, /Trading Rules/);
+  assert.match(nav, /aria-controls="mobile-nav"/);
+  assert.match(page, /StockAI Trading Rules/);
+  assert.match(legacy, /redirect\("\/trading-rules"\)/);
+  assert.match(sitemap, /\/trading-rules/);
+  assert.match(agent, /defaultOpen=\{false\}/);
+  assert.match(agent, /Show trading rules|StockAI Trading Rules/);
+  assert.match(panel, /Show trading rules/);
+  assert.match(panel, /Paper-trading rules/);
+  assert.match(panel, /Passive-income investing principles/);
   assert.match(panel, /Not financial advice/);
-  assert.match(rules, /Rep\. Jared Moskowitz/);
-  assert.match(rules, /FXAIX/);
-  assert.match(rules, /2:1 reward-to-risk/);
+  assert.match(rules, /Copy-trade module/);
+  assert.match(rules, /chosen politician/);
+  assert.match(rules, /Example: an S&P 500 fund such as FXAIX/);
+  assert.match(rules, /2:1/);
   assert.match(rules, /3% daily kill-switch/);
+  assert.doesNotMatch(publicRules, /Owner playbook|My Rules|Moskowitz/);
   assert.doesNotMatch(publicRules, /PA3I18EFOC2E/);
   assert.doesNotMatch(publicRules, /100,091/);
   assert.doesNotMatch(publicRules, /Open Positions/i);

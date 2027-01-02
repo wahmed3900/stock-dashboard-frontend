@@ -236,7 +236,7 @@ export default function AiTradingAgentPage() {
       <AppShell>
         <main className="mx-auto w-full max-w-6xl space-y-6 p-4 sm:p-6">
           <div className="p-8 text-center text-[#a1a1aa]">Loading…</div>
-          <MyRulesPanel collapsible defaultOpen heading="My Rules" />
+          <MyRulesPanel collapsible defaultOpen={false} heading="StockAI Trading Rules" />
         </main>
       </AppShell>
     );
@@ -246,7 +246,7 @@ export default function AiTradingAgentPage() {
       <AppShell>
         <main className="mx-auto w-full max-w-6xl space-y-6 p-4 sm:p-6">
           <SignInCard what="use the AI Trading Agent" />
-          <MyRulesPanel collapsible defaultOpen heading="My Rules" />
+          <MyRulesPanel collapsible defaultOpen={false} heading="StockAI Trading Rules" />
         </main>
       </AppShell>
     );
@@ -335,7 +335,7 @@ export default function AiTradingAgentPage() {
             <div className="rounded-2xl border border-[#1e1e24] p-4 sm:p-5">
               <h2 className="text-lg font-semibold text-white">{STAGES[stageIndex]?.title}</h2>
               <p className="mt-1 text-sm text-[#a1a1aa]">{STAGES[stageIndex]?.blurb}</p>
-              <div className="mt-4">
+              <div className="mt-3">
                 <StageRules stage={stage} />
               </div>
 
@@ -507,8 +507,6 @@ export default function AiTradingAgentPage() {
 
         {stage === "build" && !draft && origin && <TradingViewAlertBuilder origin={origin} />}
 
-        <MyRulesPanel collapsible defaultOpen heading="My Rules" />
-
         <section className="grid gap-4 lg:grid-cols-2">
           <div className="rounded-2xl border border-[#1e1e24] p-4 sm:p-5">
             <div className="flex items-center justify-between gap-2">
@@ -551,7 +549,7 @@ export default function AiTradingAgentPage() {
             <div className="rounded-2xl border border-[#1e1e24] p-4 sm:p-5">
               <h2 className="text-base font-semibold text-white">Trader controls</h2>
               <p className="mt-1 text-sm text-[#a1a1aa]">Pause blocks TradingView webhooks and test orders before they reach Alpaca.</p>
-              <div className="mt-4">
+              <div className="mt-3">
                 <StageRules stage="trader" />
               </div>
               <div className="mt-4 flex flex-wrap gap-2">
@@ -583,6 +581,8 @@ export default function AiTradingAgentPage() {
             </div>
           </div>
         </section>
+
+        <MyRulesPanel collapsible defaultOpen={false} heading="StockAI Trading Rules" />
       </main>
     </AppShell>
   );
