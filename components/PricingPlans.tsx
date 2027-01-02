@@ -109,7 +109,7 @@ export default function PricingPlans({
     const plan = priceOf(tier);
     if (!plan) return setError("Plans are still loading, try again in a moment");
     if (planMissingStripePrice(plan)) {
-      return setError("Checkout isn't available right now. Paid plans need Stripe price IDs on the backend.");
+      return setError("Checkout isn't available right now. You can still use the free dashboard.");
     }
     setBusy(tier);
     try {
@@ -124,7 +124,12 @@ export default function PricingPlans({
       }
       window.location.href = checkoutUrl;
     } catch (e) {
-      setError(checkoutErrorMessage(e instanceof Error ? e.message : undefined));
+      const raw = checkoutErrorMessage(e instanceof Error ? e.message : undefined);
+      setError(
+        /Stripe price IDs/i.test(raw)
+          ? "Checkout isn't available right now. You can still use the free dashboard."
+          : raw,
+      );
       setBusy(null);
     }
   }
@@ -149,7 +154,7 @@ export default function PricingPlans({
           <p className="mt-1 text-sm text-[#71717a]">Monthly, cancel anytime. For educational purposes only, not investment advice.</p>
         </div>
 
-        {offerTrial && trial && (
+        {offerTrial && trial && !checkoutBlocked && (
           <div className="rounded-xl border border-emerald-500/20 bg-emerald-500/[0.06] px-4 py-3 text-sm text-emerald-300">
             New subscribers can try Starter or Premium for {trial.days} days for {trialFee}. After the trial, the monthly plan price starts automatically.
           </div>
@@ -161,7 +166,7 @@ export default function PricingPlans({
         )}
         {checkoutBlocked && (
           <div className="rounded-xl border border-amber-400/20 bg-amber-400/[0.06] px-4 py-3 text-sm text-amber-200">
-            Paid checkout is paused until Stripe price IDs are configured on the backend.
+            Paid checkout isn&apos;t available right now. You can still use the free dashboard.
           </div>
         )}
         {error && <div className="rounded-xl border border-red-500/20 bg-red-500/[0.06] px-4 py-3 text-sm text-red-300">{error}</div>}
@@ -183,7 +188,7 @@ export default function PricingPlans({
                   {monthly}
                   <span className="text-sm font-normal text-[#71717a]"> / month</span>
                 </p>
-                {t.key !== "free" && offerTrial && trial && (
+                {t.key !== "free" && offerTrial && trial && !checkoutBlocked && (
                   <p className="mt-1 text-sm font-medium text-emerald-400">
                     Try {trial.days} days for {trialFee}, then {monthly}/month
                   </p>
@@ -216,18 +221,20 @@ export default function PricingPlans({
                   ) : (
                     <button
                       onClick={() => choose(t.key)}
-                      disabled={busy !== null}
+                      disabled={busy !== null || checkoutBlocked}
                       className={`w-full rounded-lg px-4 py-2 text-sm font-medium disabled:opacity-50 ${highlight ? "bg-amber-300 text-black hover:bg-amber-200" : "bg-white text-black hover:bg-zinc-200"}`}
                     >
-                      {busy === t.key
-                        ? "Opening checkout…"
-                        : offerTrial && trial
-                          ? status === "authenticated"
-                            ? `Try ${trial.days} days for ${trialFee}`
-                            : `Sign in to try ${trial.days} days for ${trialFee}`
-                          : status === "authenticated"
-                            ? `Get ${t.title}`
-                            : `Sign in to get ${t.title}`}
+                      {checkoutBlocked
+                        ? "Checkout unavailable"
+                        : busy === t.key
+                          ? "Opening checkout…"
+                          : offerTrial && trial
+                            ? status === "authenticated"
+                              ? `Try ${trial.days} days for ${trialFee}`
+                              : `Sign in to try ${trial.days} days for ${trialFee}`
+                            : status === "authenticated"
+                              ? `Get ${t.title}`
+                              : `Sign in to get ${t.title}`}
                     </button>
                   )}
                 </div>
@@ -239,7 +246,7 @@ export default function PricingPlans({
         <p className="text-xs text-[#71717a]">
           Payments are handled securely by Stripe. Plans renew monthly until you cancel; cancelling keeps access until the end
           of the billing period.
-          {trial && (
+          {trial && !checkoutBlocked && (
             <>
               {" "}New subscribers can start with a {trial.days}-day trial for {trialFee}, charged today. Unless you cancel before
               the trial ends, your plan&apos;s monthly price starts automatically. One trial per account.

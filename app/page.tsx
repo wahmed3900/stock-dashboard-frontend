@@ -216,7 +216,11 @@ export default function StockDashboard() {
         </form>
       </header>
 
-      <main className="flex-1 p-6 overflow-y-auto max-w-7xl w-full mx-auto space-y-6">
+      <main className="flex-1 p-4 sm:p-6 overflow-y-auto max-w-7xl w-full mx-auto space-y-6">
+        <div>
+          <h1 className="text-2xl font-bold tracking-tight text-white">Dashboard</h1>
+          <p className="mt-1 text-sm text-[#71717a]">Look up a symbol and read RSI, MACD, and Bollinger Bands in plain English.</p>
+        </div>
         <div className="flex flex-wrap items-center gap-2">
           {ASSET_CLASSES.map((a) => {
             const active = resolveSymbol(symbol) === a.symbol;
@@ -256,7 +260,7 @@ export default function StockDashboard() {
           <>
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
               <div className="lg:col-span-2 border border-[#1e1e24] rounded-2xl p-6 flex flex-col">
-                <div className="flex items-start justify-between">
+                <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
                   <div className="space-y-1">
                     <h2 className="text-3xl font-bold tracking-tight text-white tabular-nums">
                       {fmt(view.price, view.symbol)}
@@ -272,10 +276,10 @@ export default function StockDashboard() {
                       <span className="text-[#71717a] font-normal">({view.symbol})</span>
                     </p>
                   </div>
-                  <div className="flex flex-col items-end gap-2">
+                  <div className="flex flex-col items-start gap-2 sm:items-end">
                     {view.source && (
                       <span className="bg-[#14532d] text-emerald-300 text-xs px-2.5 py-1 rounded-full font-medium">
-                        {view.source}
+                        {/delayed/i.test(view.source) ? view.source : `${view.source} · may be delayed`}
                       </span>
                     )}
                     <button
@@ -307,8 +311,8 @@ export default function StockDashboard() {
               </div>
 
               <div className="border border-[#1e1e24] rounded-2xl p-6">
-                <h3 className="text-sm font-medium text-[#e4e4e7] mb-1">Project demo</h3>
-                <p className="text-xs text-[#71717a] mb-4">How the analyzer works</p>
+                <h3 className="text-sm font-medium text-[#e4e4e7] mb-1">How StockAI works</h3>
+                <p className="text-xs text-[#71717a] mb-4">A short walkthrough of the analyzer</p>
                 <div className="aspect-video rounded-xl overflow-hidden border border-[#27272a] bg-zinc-900">
                   <iframe
                     className="h-full w-full"

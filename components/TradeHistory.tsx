@@ -158,7 +158,7 @@ export default function TradeHistory({ userId, dark }: Props) {
         {loading && <p className={`text-sm ${muted}`}>Loading trade history…</p>}
         {error && <p className="text-sm text-red-400">{error}</p>}
         {!loading && !error && trades.length === 0 && (
-          <p className={`text-sm ${muted}`}>No closed trades yet.</p>
+          <p className={`text-sm ${muted}`}>No closed trades yet. Completed paper trades will appear here.</p>
         )}
 
         {pageSlice.length > 0 && (

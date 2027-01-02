@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import AuthButton from "@/components/AuthButton";
@@ -9,14 +10,29 @@ const NAV = [
   { href: "/stock", label: "Markets" },
   { href: "/watchlist", label: "Watchlist", premium: true },
   { href: "/alerts", label: "Alerts", premium: true },
-  { href: "/paper-trading", label: "Paper Trading", premium: true },
+  { href: "/paper-trading", label: "Paper Trading" },
   { href: "/ai-trading-agent", label: "AI Trading Agent" },
+  { href: "/trading-rules", label: "Trading Rules" },
   { href: "/pricing", label: "Pricing" },
 ];
 
 export default function AppShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
+  const [menuOpen, setMenuOpen] = useState(false);
   const isActive = (href: string) => (href === "/" ? pathname === "/" : pathname?.startsWith(href));
+
+  useEffect(() => {
+    setMenuOpen(false);
+  }, [pathname]);
+
+  useEffect(() => {
+    if (!menuOpen) return;
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setMenuOpen(false);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [menuOpen]);
 
   return (
     <div className="flex min-h-screen bg-[#09090b] text-[#f4f4f5] font-sans antialiased">
@@ -48,23 +64,41 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
       <div className="flex-1 flex flex-col min-w-0">
         {/* Mobile: brand, sign-in and nav (the sidebar is hidden below md) */}
         <div className="md:hidden border-b border-[#1e1e24]">
-          <div className="flex h-14 items-center justify-between px-4">
+          <div className="flex h-14 items-center justify-between gap-3 px-4">
             <Link href="/" className="text-lg font-bold tracking-tight text-white">StockAI</Link>
-            <AuthButton />
-          </div>
-          <nav className="flex gap-1 overflow-x-auto px-3 pb-2">
-            {NAV.map((n) => (
-              <Link
-                key={n.href}
-                href={n.href}
-                className={`whitespace-nowrap rounded-lg px-3 py-1.5 text-sm ${
-                  isActive(n.href) ? "bg-[#18181b] text-white" : "text-[#a1a1aa]"
-                }`}
+            <div className="flex items-center gap-2">
+              <AuthButton />
+              <button
+                type="button"
+                className="rounded-lg border border-[#27272a] px-3 py-1.5 text-sm text-white"
+                aria-expanded={menuOpen}
+                aria-controls="mobile-nav"
+                onClick={() => setMenuOpen((open) => !open)}
               >
-                {n.label}
-              </Link>
-            ))}
-          </nav>
+                {menuOpen ? "Close" : "Menu"}
+              </button>
+            </div>
+          </div>
+          {menuOpen && (
+            <nav id="mobile-nav" className="space-y-1 px-3 pb-3">
+              {NAV.map((n) => (
+                <Link
+                  key={n.href}
+                  href={n.href}
+                  className={`flex items-center justify-between rounded-lg px-3 py-2 text-sm ${
+                    isActive(n.href) ? "bg-[#18181b] text-white" : "text-[#a1a1aa]"
+                  }`}
+                >
+                  {n.label}
+                  {n.premium && (
+                    <span className="rounded-full border border-amber-400/30 px-1.5 py-px text-[10px] font-semibold uppercase tracking-wide text-amber-300">
+                      Premium
+                    </span>
+                  )}
+                </Link>
+              ))}
+            </nav>
+          )}
         </div>
 
         {children}
@@ -121,13 +155,31 @@ export function UpgradeCard({ feature }: { feature: string }) {
   );
 }
 
-export function SignInCard({ what }: { what: string }) {
+export function SignInCard({
+  what,
+  detail,
+  premium = false,
+}: {
+  what: string;
+  detail?: string;
+  premium?: boolean;
+}) {
   return (
     <div className="rounded-2xl border border-[#1e1e24] p-6 sm:p-8">
-      <h2 className="text-xl font-semibold text-white">Sign in to {what}</h2>
-      <p className="mt-2 text-sm text-[#a1a1aa]">Use your Google account. It takes a few seconds.</p>
-      <div className="mt-5">
+      {premium && (
+        <p className="text-xs font-semibold uppercase tracking-wide text-amber-300">Premium feature</p>
+      )}
+      <h2 className={`${premium ? "mt-2" : ""} text-xl font-semibold text-white`}>Sign in to {what}</h2>
+      <p className="mt-2 max-w-prose text-sm leading-relaxed text-[#a1a1aa]">
+        {detail ?? "Use your Google account. It takes a few seconds."}
+      </p>
+      <div className="mt-5 flex flex-wrap items-center gap-3">
         <AuthButton />
+        {premium && (
+          <Link href="/pricing" className="text-sm text-[#a1a1aa] underline hover:text-white">
+            See Premium plans
+          </Link>
+        )}
       </div>
     </div>
   );

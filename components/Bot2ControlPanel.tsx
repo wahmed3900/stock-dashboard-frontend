@@ -149,7 +149,7 @@ export default function Bot2ControlPanel({ userId, dark }: Props) {
           </div>
         )}
         {results && results.length === 0 && (
-          <p className={`text-sm ${muted}`}>No signals generated for this watchlist.</p>
+          <p className={`text-sm ${muted}`}>No signals for this watchlist yet. Run the scanner to see the latest paper-trading ideas.</p>
         )}
       </div>
     </div>
