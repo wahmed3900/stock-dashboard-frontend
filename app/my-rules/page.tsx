@@ -50,7 +50,7 @@ export default function MyRulesPage() {
             blurb="Alpaca paper account only. Practice money. These bots never touch live trading servers."
           />
 
-          <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
             <Stat label="Account type" value="Paper" hint="Fake money only" />
             <Stat label="Active engines" value="3 bots" hint="Crypto entries paused" />
             <Stat label="Daily kill-switch" value="−3%" hint="Halts new trades" />

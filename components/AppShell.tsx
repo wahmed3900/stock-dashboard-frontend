@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect, useRef } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import AuthButton from "@/components/AuthButton";
@@ -17,7 +18,13 @@ const NAV = [
 
 export default function AppShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
+  const mobileNavRef = useRef<HTMLElement>(null);
   const isActive = (href: string) => (href === "/" ? pathname === "/" : pathname?.startsWith(href));
+
+  useEffect(() => {
+    const active = mobileNavRef.current?.querySelector<HTMLElement>("[data-active='true']");
+    active?.scrollIntoView({ inline: "center", block: "nearest" });
+  }, [pathname]);
 
   return (
     <div className="flex min-h-screen bg-[#09090b] text-[#f4f4f5] font-sans antialiased">
@@ -53,11 +60,12 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
             <Link href="/" className="text-lg font-bold tracking-tight text-white">StockAI</Link>
             <AuthButton />
           </div>
-          <nav className="flex gap-1 overflow-x-auto px-3 pb-2">
+          <nav ref={mobileNavRef} className="flex gap-1 overflow-x-auto px-3 pb-2">
             {NAV.map((n) => (
               <Link
                 key={n.href}
                 href={n.href}
+                data-active={isActive(n.href) ? "true" : "false"}
                 className={`whitespace-nowrap rounded-lg px-3 py-1.5 text-sm ${
                   isActive(n.href) ? "bg-[#18181b] text-white" : "text-[#a1a1aa]"
                 }`}
